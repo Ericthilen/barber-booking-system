@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mina Bokningar - Frisörsalongen</title>
+    <!-- Grundläggande styling -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Frisörsalongen</div>
+        <nav>
+            <a href="index.html">Hem</a>
+            <a href="booking.html">Boka tid</a>
+            <a href="my-bookings.html">Mina bokningar</a>
+            <a href="#" id="logoutBtn">Logga ut</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Mina Bokningar</h1>
+        <div id="bookingList">Laddar bokningar...</div>
+        <div id="message"></div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!api.getToken()) window.location.href = 'login.html';
+        document.getElementById('logoutBtn').addEventListener('click', () => api.logout());
+
+        const bookingList = document.getElementById('bookingList');
+        const messageDiv = document.getElementById('message');
+
+        async function loadMyBookings() {
+            try {
+                const bookings = await api.request('/bookings/my-bookings');
+                bookingList.innerHTML = '';
+
+                if (bookings.length === 0) {
+                    bookingList.innerHTML = '<p>Du har inga bokade tider än.</p>';
+                    return;
+                }
+
+                bookings.forEach(b => {
+                    const start = new Date(b.startTime).toLocaleString('sv-SE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+                    bookingList.innerHTML += `
+                        <div class="card">
+                            <div>
+                                <strong>${b.serviceName} hos ${b.barberName}</strong><br>
+                                <span>${start} (${b.price} kr)</span>
+                            </div>
+                            <button onclick="cancelBooking(${b.id})" style="width: auto; background-color: #e74c3c;">Avboka</button>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                bookingList.textContent = "Kunde inte ladda bokningar.";
+            }
+        }
+
+        async function cancelBooking(id) {
+            if (!confirm("Är du säker på att du vill avboka?")) return;
+
+            try {
+                await api.request(`/bookings/${id}`, { method: 'DELETE' });
+                alert("Bokningen har avbokats.");
+                loadMyBookings();
+            } catch (err) {
+                alert(err.message);
+            }
+        }
+
+        loadMyBookings();
+    </script>
+</body>
+</html>

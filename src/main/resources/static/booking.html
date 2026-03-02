@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boka Tid - Frisörsalongen</title>
+    <!-- Grundläggande styling -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Frisörsalongen</div>
+        <nav id="mainNav">
+            <a href="index.html">Hem</a>
+            <a href="booking.html">Boka tid</a>
+            <a href="#" id="logoutBtn">Logga ut</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Boka din klippning</h1>
+        
+        <div class="form-group">
+            <label for="serviceSelect">Välj tjänst</label>
+            <select id="serviceSelect">
+                <option value="">Laddar tjänster...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="barberSelect">Välj frisör</label>
+            <select id="barberSelect">
+                <option value="">Laddar frisörer...</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="timeSelect">Välj ledig tid</label>
+            <select id="timeSelect">
+                <option value="">Välj frisör först...</option>
+            </select>
+        </div>
+
+        <button id="bookBtn">Slutför bokning</button>
+        <div id="message"></div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Skydda sidan - kolla om inloggad
+        if (!api.getToken()) window.location.href = 'login.html';
+
+        document.getElementById('logoutBtn').addEventListener('click', () => api.logout());
+
+        const serviceSelect = document.getElementById('serviceSelect');
+        const barberSelect = document.getElementById('barberSelect');
+        const timeSelect = document.getElementById('timeSelect');
+        const bookBtn = document.getElementById('bookBtn');
+        const messageDiv = document.getElementById('message');
+
+        // Ladda data vid start
+        async function loadInitialData() {
+            try {
+                const services = await api.request('/services');
+                const barbers = await api.request('/barbers');
+
+                serviceSelect.innerHTML = '<option value="">-- Välj tjänst --</option>';
+                services.forEach(s => {
+                    serviceSelect.innerHTML += `<option value="${s.id}">${s.name} (${s.price} kr)</option>`;
+                });
+
+                barberSelect.innerHTML = '<option value="">-- Välj frisör --</option>';
+                barbers.forEach(b => {
+                    barberSelect.innerHTML += `<option value="${b.id}">${b.name}</option>`;
+                });
+            } catch (err) {
+                messageDiv.textContent = "Kunde inte ladda data: " + err.message;
+            }
+        }
+
+        // Ladda tider när frisör ändras
+        barberSelect.addEventListener('change', async () => {
+            const barberId = barberSelect.value;
+            if (!barberId) return;
+
+            try {
+                const times = await api.request(`/availabilities/barber/${barberId}`);
+                timeSelect.innerHTML = '<option value="">-- Välj tid --</option>';
+                times.forEach(t => {
+                    const date = new Date(t.startTime).toLocaleString('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+                    timeSelect.innerHTML += `<option value="${t.id}">${date}</option>`;
+                });
+            } catch (err) {
+                messageDiv.textContent = "Kunde inte ladda tider: " + err.message;
+            }
+        });
+
+        // Genomför bokning
+        bookBtn.addEventListener('click', async () => {
+            const data = {
+                serviceId: serviceSelect.value,
+                barberId: barberSelect.value,
+                availabilityId: timeSelect.value
+            };
+
+            if (!data.serviceId || !data.barberId || !data.availabilityId) {
+                alert("Vänligen fyll i alla fält");
+                return;
+            }
+
+            try {
+                await api.request('/bookings', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                messageDiv.className = "success-message";
+                messageDiv.textContent = "Bokningen lyckades! Vi ses på salongen.";
+                bookBtn.disabled = true;
+            } catch (err) {
+                messageDiv.className = "error-message";
+                messageDiv.textContent = err.message;
+            }
+        });
+
+        loadInitialData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Frisörsalongen</title>
+    <!-- Grundläggande styling -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Frisörsalongen (Admin)</div>
+        <nav>
+            <a href="index.html">Hem</a>
+            <a href="#" id="logoutBtn">Logga ut</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Administrera Salongen</h1>
+        
+        <section style="margin-bottom: 3rem;">
+            <h2>Aktuella Frisörer (ID)</h2>
+            <div id="barberList">Laddar...</div>
+        </section>
+
+        <section style="margin-bottom: 3rem;">
+            <h2>Lägg till Frisör</h2>
+            <form id="barberForm">
+                <div class="form-group">
+                    <label>Namn</label>
+                    <input type="text" id="barberName" required>
+                </div>
+                <div class="form-group">
+                    <label>Beskrivning</label>
+                    <input type="text" id="barberDesc" required>
+                </div>
+                <button type="submit">Spara frisör</button>
+            </form>
+        </section>
+
+        <section style="margin-bottom: 3rem;">
+            <h2>Lägg till Tjänst</h2>
+            <form id="serviceForm">
+                <div class="form-group">
+                    <label>Namn (t.ex. Klippning)</label>
+                    <input type="text" id="serviceName" required>
+                </div>
+                <div class="form-group">
+                    <label>Pris (kr)</label>
+                    <input type="number" id="servicePrice" required>
+                </div>
+                <div class="form-group">
+                    <label>Tid (minuter)</label>
+                    <input type="number" id="serviceDuration" value="30" required>
+                </div>
+                <div class="form-group">
+                    <label>Beskrivning</label>
+                    <input type="text" id="serviceDesc" required>
+                </div>
+                <button type="submit">Spara tjänst</button>
+            </form>
+        </section>
+
+        <section>
+            <h2>Skapa Ledig Tid</h2>
+            <form id="availabilityForm">
+                <div class="form-group">
+                    <label>Frisör ID (se listan ovan för ID:n)</label>
+                    <input type="number" id="availBarberId" required>
+                </div>
+                <div class="form-group">
+                    <label>Starttid (YYYY-MM-DDTHH:mm)</label>
+                    <input type="datetime-local" id="availStart" required>
+                </div>
+                <div class="form-group">
+                    <label>Sluttid (YYYY-MM-DDTHH:mm)</label>
+                    <input type="datetime-local" id="availEnd" required>
+                </div>
+                <button type="submit">Skapa tidsslot</button>
+            </form>
+        </section>
+
+        <div id="message"></div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!api.getToken()) window.location.href = 'login.html';
+        document.getElementById('logoutBtn').addEventListener('click', () => api.logout());
+
+        const messageDiv = document.getElementById('message');
+
+        // Ladda och visa frisörer med deras ID
+        async function loadBarbers() {
+            try {
+                const barbers = await api.request('/barbers');
+                const list = document.getElementById('barberList');
+                list.innerHTML = '';
+                if (barbers.length === 0) {
+                    list.innerHTML = '<p>Inga frisörer inlagda än.</p>';
+                    return;
+                }
+                barbers.forEach(b => {
+                    list.innerHTML += `
+                        <div class="card">
+                            <div>
+                                <strong>ID: ${b.id}</strong> - ${b.name}
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error("Kunde inte ladda frisörer", err);
+            }
+        }
+
+        // Spara Frisör
+        document.getElementById('barberForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await api.request('/admin/barbers', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        name: document.getElementById('barberName').value,
+                        description: document.getElementById('barberDesc').value
+                    })
+                });
+                alert("Frisör sparad!");
+                e.target.reset();
+                loadBarbers(); // Uppdatera listan direkt
+            } catch (err) { alert(err.message); }
+        });
+
+        // Spara Tjänst
+        document.getElementById('serviceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                await api.request('/admin/services', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        name: document.getElementById('serviceName').value,
+                        price: document.getElementById('servicePrice').value,
+                        durationMinutes: document.getElementById('serviceDuration').value,
+                        description: document.getElementById('serviceDesc').value
+                    })
+                });
+                alert("Tjänst sparad!");
+                e.target.reset();
+            } catch (err) { alert(err.message); }
+        });
+
+        // Spara Tid
+        document.getElementById('availabilityForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Hämta värden från fälten
+            const barberId = document.getElementById('availBarberId').value;
+            let startTime = document.getElementById('availStart').value;
+            let endTime = document.getElementById('availEnd').value;
+
+            // Säkerställ att formatet är YYYY-MM-DDTHH:mm:ss (Spring gillar sekunder ibland)
+            if (startTime.length === 16) startTime += ":00";
+            if (endTime.length === 16) endTime += ":00";
+
+            try {
+                await api.request('/admin/availabilities', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        barber: { id: parseInt(barberId) },
+                        startTime: startTime,
+                        endTime: endTime,
+                        isBooked: false
+                    })
+                });
+                alert("Tid skapad!");
+                e.target.reset();
+            } catch (err) { 
+                console.error(err);
+                alert("Kunde inte skapa tid: " + err.message); 
+            }
+        });
+
+        // Kör vid start
+        loadBarbers();
+    </script>
+</body>
+</html>

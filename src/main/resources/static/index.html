@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hem - Frisörsalongen</title>
+    <!-- Grundläggande styling -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Frisörsalongen</div>
+        <nav id="mainNav">
+            <a href="index.html">Hem</a>
+            <a href="booking.html">Boka tid</a>
+            <a href="my-bookings.html">Mina bokningar</a>
+            <a href="#" id="logoutBtn">Logga ut</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Välkommen till Frisörsalongen</h1>
+        <p>Här kan du boka tid hos våra duktiga frisörer snabbt och enkelt.</p>
+        
+        <div style="margin-top: 2rem;">
+            <button onclick="window.location.href='booking.html'">Gå till bokning</button>
+            <button id="adminBtn" style="display: none; margin-top: 1rem; background-color: var(--primary-color);">Gå till Admin-panel</button>
+        </div>
+
+        <h2 style="margin-top: 3rem;">Våra frisörer</h2>
+        <div id="barberList"></div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!api.getToken()) window.location.href = 'login.html';
+        document.getElementById('logoutBtn').addEventListener('click', () => api.logout());
+
+        // Kolla om användaren är admin
+        const token = api.getToken();
+        if (token) {
+            try {
+                // Vi dekodar token för att se rollen
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                
+                // Om rollen i token är ADMIN, visa knappen
+                if (payload.role === 'ADMIN') {
+                    const adminBtn = document.getElementById('adminBtn');
+                    adminBtn.style.display = 'block';
+                    adminBtn.onclick = () => window.location.href = 'admin.html';
+                    
+                    // Lägg även till en länk i navigeringsmenyn för enkelhetens skull
+                    const mainNav = document.getElementById('mainNav');
+                    const adminLink = document.createElement('a');
+                    adminLink.href = 'admin.html';
+                    adminLink.innerText = 'Admin Portal';
+                    mainNav.insertBefore(adminLink, document.getElementById('logoutBtn'));
+                }
+            } catch (e) {
+                console.error("Kunde inte läsa användarroll", e);
+            }
+        }
+
+        async function loadBarbers() {
+            try {
+                const barbers = await api.request('/barbers');
+                const list = document.getElementById('barberList');
+                barbers.forEach(b => {
+                    list.innerHTML += `
+                        <div class="card">
+                            <div>
+                                <h3>${b.name}</h3>
+                                <p>${b.description}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {}
+        }
+        loadBarbers();
+    </script>
+</body>
+</html>

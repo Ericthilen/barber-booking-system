@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrera dig - Frisörsalongen</title>
+    <!-- Grundläggande styling -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Frisörsalongen</div>
+        <nav>
+            <a href="login.html">Logga in</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>Skapa konto</h1>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="firstName">Förnamn</label>
+                <input type="text" id="firstName" required>
+            </div>
+            <div class="form-group">
+                <label for="lastName">Efternamn</label>
+                <input type="text" id="lastName" required>
+            </div>
+            <div class="form-group">
+                <label for="email">E-post</label>
+                <input type="email" id="email" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Lösenord</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit">Registrera mig</button>
+        </form>
+        <div id="message"></div>
+    </main>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+            const messageDiv = document.getElementById('message');
+
+            try {
+                const response = await api.request('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+
+                api.setToken(response.token);
+                alert("Konto skapat! Välkommen.");
+                window.location.href = 'index.html';
+            } catch (error) {
+                messageDiv.className = "error-message";
+                messageDiv.textContent = error.message;
+            }
+        });
+    </script>
+</body>
+</html>
