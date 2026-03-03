@@ -23,14 +23,12 @@ public class ApplicationConfig {
 
     @Bean
     public UserDetailsService userDetailsService() {
-        // Enkel implementation som letar upp användaren via email
         return username -> userRepository.findByEmail(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Användare hittades inte"));
     }
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
-        // Skapa en standard provider som använder vår UserDetailsService och PasswordEncoder
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
         authProvider.setUserDetailsService(userDetailsService());
         authProvider.setPasswordEncoder(passwordEncoder());
@@ -39,13 +37,11 @@ public class ApplicationConfig {
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
-        // Standardmanager för att hantera inloggningar
         return config.getAuthenticationManager();
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        // Kryptera lösenord med BCrypt
         return new BCryptPasswordEncoder();
     }
 }
