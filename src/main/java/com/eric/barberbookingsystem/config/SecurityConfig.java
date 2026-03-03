@@ -31,11 +31,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // Aktivera CORS och inaktivera CSRF
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             
-            // Bestäm vilka mappar/filer som kräver inloggning
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/index.html", "/login.html", "/register.html", "/booking.html", "/my-bookings.html", "/admin.html", "/css/**", "/js/**").permitAll() // Statiska filer
                 .requestMatchers("/api/auth/**").permitAll() // Alla kan registrera/logga in
@@ -44,15 +42,12 @@ public class SecurityConfig {
                 .anyRequest().authenticated() // Allt annat kräver inloggning
             )
             
-            // Vi använder inte sessions (eftersom vi kör JWT)
             .sessionManagement(session -> session
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             
-            // Koppla ihop vår UserDetailsService och PasswordEncoder
             .authenticationProvider(authenticationProvider)
             
-            // Lägg till vårt eget JWT-filter innan Spring Boot:s standard filter
             .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
