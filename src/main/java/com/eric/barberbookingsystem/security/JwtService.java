@@ -13,8 +13,8 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    // Hämtar hemligheten från application.yml
-    @Value("${jwt.secret:defaultSecretKeyWithEnoughEntropyForHMACSHA256}")
+    // Hämtar hemligheten från miljövariabeln JWT_SECRET
+    @Value("${jwt.secret}")
     private String secretKey;
 
     // Hur länge token ska vara giltig (t.ex. 24 timmar)
