@@ -126,10 +126,10 @@
                         description: document.getElementById('barberDesc').value
                     })
                 });
-                alert("Frisör sparad!");
+                await api.showModal("Klart!", "Frisören har sparats.");
                 e.target.reset();
                 loadBarbers(); // Uppdatera listan direkt
-            } catch (err) { alert(err.message); }
+            } catch (err) { await api.showModal("Error", err.message); }
         });
 
         // Spara Tjänst
@@ -145,9 +145,9 @@
                         description: document.getElementById('serviceDesc').value
                     })
                 });
-                alert("Tjänst sparad!");
+                await api.showModal("Klart!", "Tjänsten har sparats.");
                 e.target.reset();
-            } catch (err) { alert(err.message); }
+            } catch (err) { await api.showModal("Error", err.message); }
         });
 
         // Spara Tid
@@ -173,11 +173,11 @@
                         isBooked: false
                     })
                 });
-                alert("Tid skapad!");
+                await api.showModal("Klart!", "Den lediga tiden har skapats.");
                 e.target.reset();
             } catch (err) { 
                 console.error(err);
-                alert("Kunde inte skapa tid: " + err.message); 
+                await api.showModal("Ett fel uppstod", "Kunde inte skapa tid: " + err.message); 
             }
         });
 

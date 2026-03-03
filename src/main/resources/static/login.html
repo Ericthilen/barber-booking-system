@@ -28,7 +28,10 @@
             </div>
             <button type="submit">Logga in</button>
         </form>
-        <div id="message" class="error-message"></div>
+        <p style="text-align: center; margin-top: 1rem;">
+            Har du inget konto? <a href="register.html" style="color: var(--accent-color); font-weight: bold;">Registrera dig här</a>
+        </p>
+        <div id="message" class="error-message" style="display: none;"></div>
     </main>
 
     <script src="js/api.js"></script>
@@ -48,7 +51,7 @@
                 api.setToken(response.token);
                 window.location.href = 'index.html';
             } catch (error) {
-                messageDiv.textContent = error.message;
+                await api.showModal("Inloggning misslyckades", error.message);
             }
         });
     </script>

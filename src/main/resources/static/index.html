@@ -11,7 +11,7 @@
     <header>
         <div class="logo">Frisörsalongen</div>
         <nav id="mainNav">
-            <a href="index.html">Hem</a>
+            <a href="index.html" class="active">Hem</a>
             <a href="booking.html">Boka tid</a>
             <a href="my-bookings.html">Mina bokningar</a>
             <a href="#" id="logoutBtn">Logga ut</a>
@@ -22,9 +22,9 @@
         <h1>Välkommen till Frisörsalongen</h1>
         <p>Här kan du boka tid hos våra duktiga frisörer snabbt och enkelt.</p>
         
-        <div style="margin-top: 2rem;">
-            <button onclick="window.location.href='booking.html'">Gå till bokning</button>
-            <button id="adminBtn" style="display: none; margin-top: 1rem; background-color: var(--primary-color);">Gå till Admin-panel</button>
+        <div style="margin-top: 2rem; display: flex; gap: 1rem; flex-direction: column;">
+            <button onclick="window.location.href='booking.html'">Boka din nästa klippning</button>
+            <button id="adminBtn" class="secondary" style="display: none;">Gå till Admin-panel</button>
         </div>
 
         <h2 style="margin-top: 3rem;">Våra frisörer</h2>
@@ -68,9 +68,9 @@
                 barbers.forEach(b => {
                     list.innerHTML += `
                         <div class="card">
-                            <div>
-                                <h3>${b.name}</h3>
-                                <p>${b.description}</p>
+                            <div class="card-content">
+                                <strong>${b.name}</strong>
+                                <span>${b.description || 'Proffsig frisör'}</span>
                             </div>
                         </div>
                     `;

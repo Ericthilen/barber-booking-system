@@ -58,11 +58,10 @@
                 });
 
                 api.setToken(response.token);
-                alert("Konto skapat! Välkommen.");
+                await api.showModal("Välkommen!", "Ditt konto har skapats. Du loggas nu in.");
                 window.location.href = 'index.html';
             } catch (error) {
-                messageDiv.className = "error-message";
-                messageDiv.textContent = error.message;
+                await api.showModal("Ett fel uppstod", error.message);
             }
         });
     </script>

@@ -13,7 +13,7 @@
         <nav>
             <a href="index.html">Hem</a>
             <a href="booking.html">Boka tid</a>
-            <a href="my-bookings.html">Mina bokningar</a>
+            <a href="my-bookings.html" class="active">Mina bokningar</a>
             <a href="#" id="logoutBtn">Logga ut</a>
         </nav>
     </header>
@@ -46,11 +46,11 @@
                     const start = new Date(b.startTime).toLocaleString('sv-SE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
                     bookingList.innerHTML += `
                         <div class="card">
-                            <div>
-                                <strong>${b.serviceName} hos ${b.barberName}</strong><br>
+                            <div class="card-content">
+                                <strong>${b.serviceName} hos ${b.barberName}</strong>
                                 <span>${start} (${b.price} kr)</span>
                             </div>
-                            <button onclick="cancelBooking(${b.id})" style="width: auto; background-color: #e74c3c;">Avboka</button>
+                            <button onclick="cancelBooking(${b.id})" class="danger" style="width: auto;">Avboka</button>
                         </div>
                     `;
                 });
@@ -60,14 +60,15 @@
         }
 
         async function cancelBooking(id) {
-            if (!confirm("Är du säker på att du vill avboka?")) return;
+            const confirmed = await api.showModal("Avboka", "Är du säker på att du vill avboka den här tiden?", true);
+            if (!confirmed) return;
 
             try {
                 await api.request(`/bookings/${id}`, { method: 'DELETE' });
-                alert("Bokningen har avbokats.");
+                await api.showModal("Klart", "Bokningen har avbokats.");
                 loadMyBookings();
             } catch (err) {
-                alert(err.message);
+                await api.showModal("Error", err.message);
             }
         }
 

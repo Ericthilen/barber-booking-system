@@ -12,7 +12,8 @@
         <div class="logo">Frisörsalongen</div>
         <nav id="mainNav">
             <a href="index.html">Hem</a>
-            <a href="booking.html">Boka tid</a>
+            <a href="booking.html" class="active">Boka tid</a>
+            <a href="my-bookings.html">Mina bokningar</a>
             <a href="#" id="logoutBtn">Logga ut</a>
         </nav>
     </header>
@@ -104,7 +105,7 @@
             };
 
             if (!data.serviceId || !data.barberId || !data.availabilityId) {
-                alert("Vänligen fyll i alla fält");
+                await api.showModal("Info", "Vänligen fyll i alla fält");
                 return;
             }
 
@@ -113,12 +114,10 @@
                     method: 'POST',
                     body: JSON.stringify(data)
                 });
-                messageDiv.className = "success-message";
-                messageDiv.textContent = "Bokningen lyckades! Vi ses på salongen.";
-                bookBtn.disabled = true;
+                await api.showModal("Bokad!", "Din tid är nu bokad. Vi ses på salongen!");
+                window.location.href = 'my-bookings.html';
             } catch (err) {
-                messageDiv.className = "error-message";
-                messageDiv.textContent = err.message;
+                await api.showModal("Ett fel uppstod", err.message);
             }
         });
 
